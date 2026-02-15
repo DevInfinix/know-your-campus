@@ -1,4 +1,4 @@
-/* eslint-env node */
+/* eslint-disable no-undef */
 import { createClient } from '@supabase/supabase-js';
 import admin from 'firebase-admin';
 

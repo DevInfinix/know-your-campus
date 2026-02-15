@@ -1,13 +1,27 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Input, Spinner } from "@heroui/react";
 import Cropper from "react-perspective-cropper";
 import { getAuth } from "firebase/auth";
 
 const MapUploadPage = () => {
+  const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [cvReady, setCvReady] = useState(false);
   const cropperRef = useRef();
+
+  // Check for OpenCV
+  useEffect(() => {
+    const checkCv = setInterval(() => {
+      if (window.cv) {
+        setCvReady(true);
+        clearInterval(checkCv);
+      }
+    }, 100);
+    return () => clearInterval(checkCv);
+  }, []);
 
   const handleFileChange = (e) => {
     const selected = e.target.files[0];
@@ -62,8 +76,8 @@ const MapUploadPage = () => {
         }
 
         const data = await response.json();
-        alert(`Map uploaded! ID: ${data.map?.id}`);
-        // Navigate to edit page (TODO)
+        // alert(`Map uploaded! ID: ${data.map?.id}`);
+        navigate(`/admin/maps/${data.map?.id}/edit`);
       };
 
     } catch (err) {
@@ -93,13 +107,25 @@ const MapUploadPage = () => {
            />
         </div>
       ) : (
-        <div className="flex-1 relative border border-gray-700 rounded-lg overflow-hidden bg-black">
-          <Cropper
-            ref={cropperRef}
-            image={preview}
-            onChange={(cx) => console.log(cx)}
-            dragCrop={true}
-          />
+        <div className="flex-1 relative border border-gray-700 rounded-lg overflow-hidden bg-black flex items-center justify-center">
+          {cvReady ? (
+            <Cropper
+              ref={cropperRef}
+              image={preview}
+              onChange={(cx) => console.log(cx)}
+              dragCrop={true}
+              pointBgColor="#f43f5e" // Rose-500
+              pointBorder="2px solid white"
+              lineColor="#06b6d4" // Cyan-500
+              lineWidth={2}
+              pointSize={15}
+            />
+          ) : (
+            <div className="text-white flex flex-col items-center gap-2">
+               <Spinner />
+               <p>Loading OpenCV library...</p>
+            </div>
+          )}
         </div>
       )}
 

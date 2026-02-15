@@ -1,4 +1,4 @@
-/* eslint-env node */
+/* eslint-disable no-undef */
 import { createClient } from '@supabase/supabase-js';
 import admin from 'firebase-admin';
 
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(fileBase64, 'base64');
     const filePath = `maps/${userId}/${Date.now()}_${fileName}`;
     
-    const { data: storageData, error: storageError } = await supabase
+    const { error: storageError } = await supabase
       .storage
       .from('maps')
       .upload(filePath, buffer, {
